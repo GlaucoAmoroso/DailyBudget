@@ -1,267 +1,2464 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#121214">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Budget Erasmus</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Budget">
+    <meta name="theme-color" content="#0b0f17">
+    <title>Budget Giornaliero</title>
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & RESET (100% NATIVE CSS, ZERO CDN)
+           ========================================================= */
+        :root {
+            --bg-base: #0b0f17;
+            --bg-surface: rgba(22, 29, 43, 0.78);
+            --bg-surface-solid: #161d2b;
+            --bg-elevated: rgba(30, 41, 59, 0.65);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #121214;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
 
-    .card {
-      background: #1e1e24;
-      border: 1px solid #2e2e38;
-      border-radius: 28px;
-      width: 100%;
-      max-width: 380px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-    }
+            --emerald: #10b981;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --rose: #f43f5e;
+            --rose-bg: rgba(244, 63, 94, 0.14);
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.15);
+            --sky: #38bdf8;
+            --sky-bg: rgba(56, 189, 248, 0.15);
+            --slate-pill: rgba(148, 163, 184, 0.14);
 
-    .title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: #8e8e9a;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-full: 9999px;
 
-    .balance {
-      font-size: 42px;
-      font-weight: 800;
-      margin: 8px 0;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-    }
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
 
-    .positive { color: #00e676; }
-    .negative { color: #ff1744; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    .stats {
-      font-size: 13px;
-      color: #a0a0b0;
-      margin-bottom: 22px;
-      font-weight: 500;
-    }
+        html, body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-    /* Input personalizzato a prova di overflow */
-    .input-row {
-      display: flex;
-      width: 100%;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+        /* Ambient dark glass glow */
+        body {
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.10), transparent 42%),
+                radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.08), transparent 40%);
+            background-attachment: fixed;
+        }
 
-    .input-field {
-      flex: 1 1 0;
-      min-width: 0;
-      background: #2a2a34;
-      border: 1.5px solid #3d3d4c;
-      border-radius: 16px;
-      color: #fff;
-      font-size: 18px;
-      font-weight: 600;
-      text-align: center;
-      padding: 14px 10px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
 
-    .input-field:focus {
-      border-color: #2979ff;
-    }
+        button, input {
+            font-family: inherit;
+            color: inherit;
+        }
 
-    .btn-submit {
-      flex: 0 0 100px;
-      background: #2979ff;
-      color: #ffffff;
-      border: none;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s, opacity 0.1s;
-    }
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
 
-    .btn-submit:active {
-      transform: scale(0.96);
-      opacity: 0.85;
-    }
+        button:active {
+            transform: scale(0.97);
+        }
 
-    /* Griglia tasti rapidi stabili */
-    .grid-btns {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin-bottom: 12px;
-    }
+        /* =========================================================
+           2. APP SHELL & LIQUID GLASS CARDS
+           ========================================================= */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: calc(36px + var(--safe-bottom));
+        }
 
-    .btn-quick {
-      background: #2a2a34;
-      color: #e0e0e6;
-      border: 1px solid #3a3a48;
-      border-radius: 14px;
-      padding: 12px 0;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      transition: transform 0.1s, background 0.15s;
-    }
+        @media (min-width: 520px) {
+            .app-shell {
+                margin: 20px auto;
+                min-height: calc(100vh - 40px);
+                border-radius: 32px;
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                background: rgba(11, 15, 23, 0.72);
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+                overflow: hidden;
+            }
+        }
 
-    .btn-quick:active {
-      transform: scale(0.94);
-      background: #363644;
-    }
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+        }
 
-    .btn-quick.neg {
-      color: #ff5252;
-      border-color: rgba(255, 82, 82, 0.3);
-      background: rgba(255, 82, 82, 0.08);
-    }
+        .main-content {
+            padding: 12px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
-    .btn-quick.neg:active {
-      background: rgba(255, 82, 82, 0.18);
-    }
+        /* =========================================================
+           3. STICKY HEADER
+           ========================================================= */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            padding: calc(12px + var(--safe-top)) 16px 12px;
+            background: rgba(11, 15, 23, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
 
-    /* Sezione reset discreta */
-    .footer-actions {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 6px;
-    }
+        .brand-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
 
-    .btn-text {
-      background: none;
-      border: none;
-      color: #656575;
-      font-size: 11px;
-      cursor: pointer;
-      padding: 4px;
-    }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    .btn-text:active {
-      color: #ff5252;
-    }
-  </style>
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: var(--radius-full);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .sync-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .sync-dot.synced { background: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+        .sync-dot.syncing { background: var(--amber); animation: pulse 1.1s infinite; }
+        .sync-dot.error { background: var(--rose); box-shadow: 0 0 8px rgba(244, 63, 94, 0.6); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-full);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .icon-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        /* =========================================================
+           4. HERO BALANCE & EQUILIBRIUM CARD
+           ========================================================= */
+        .hero-card {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hero-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .hero-balance {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-top: 4px;
+        }
+        .text-pos { color: var(--emerald); }
+        .text-neg { color: var(--rose); }
+        .text-sky { color: var(--sky); }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: var(--radius-full);
+            white-space: nowrap;
+        }
+        .status-badge.pos { background: var(--emerald-bg); color: var(--emerald); }
+        .status-badge.neg { background: var(--rose-bg); color: var(--rose); }
+
+        /* Equilibrium Horizontal Bar */
+        .eq-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .eq-track {
+            position: relative;
+            height: 10px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .eq-zero-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .eq-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            transition: left 0.3s ease, width 0.3s ease, background-color 0.3s ease;
+        }
+        .eq-fill.pos {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.7), var(--emerald));
+            border-radius: 0 99px 99px 0;
+        }
+        .eq-fill.neg {
+            background: linear-gradient(270deg, rgba(244, 63, 94, 0.7), var(--rose));
+            border-radius: 99px 0 0 99px;
+        }
+
+        .eq-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* 3-Stat Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stat-box {
+            background: rgba(11, 15, 23, 0.45);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .recovery-pill {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            font-size: 12px;
+            color: #fecdd3;
+            line-height: 1.4;
+        }
+        .recovery-pill.show { display: flex; }
+
+        /* =========================================================
+           5. INTERACTIVE CANVAS CHART CARD
+           ========================================================= */
+        .chart-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.45);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        #rollover-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.12s ease, transform 0.12s ease;
+            z-index: 10;
+        }
+        .chart-tooltip.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Simulation Toggle & Controls */
+        .sim-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sky);
+            padding: 6px 10px;
+            border-radius: var(--radius-full);
+            background: var(--sky-bg);
+        }
+
+        .sim-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.5);
+            border: 1px solid var(--border-subtle);
+        }
+        .sim-panel.open { display: flex; }
+
+        .sim-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .segmented {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 3px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .segmented button {
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .segmented button.active {
+            background: var(--text-primary);
+            color: var(--bg-base);
+        }
+
+        /* Native Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.12);
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--sky);
+            border: 3px solid var(--bg-base);
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.45);
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--sky);
+            border: 3px solid var(--bg-base);
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           6. QUICK ADD EXPENSE CARD
+           ========================================================= */
+        .add-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            gap: 8px;
+        }
+
+        .field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .euro-prefix {
+            position: absolute;
+            left: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .text-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.65);
+            border: 1px solid var(--border-subtle);
+            font-size: 15px;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .text-input:focus {
+            border-color: var(--sky);
+        }
+        .text-input.with-prefix {
+            padding-left: 28px;
+            font-weight: 700;
+        }
+
+        .add-bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-input {
+            flex: 1;
+            height: 44px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.65);
+            border: 1px solid var(--border-subtle);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            color-scheme: dark;
+            outline: none;
+        }
+        .date-input:focus {
+            border-color: var(--sky);
+        }
+
+        .btn-primary {
+            height: 44px;
+            padding: 0 18px;
+            border-radius: var(--radius-md);
+            background: var(--text-primary);
+            color: var(--bg-base);
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn-primary:hover {
+            opacity: 0.92;
+        }
+
+        .btn-secondary {
+            height: 44px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger {
+            height: 44px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--rose);
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* =========================================================
+           7. DAILY HISTORY LIST ("CRONOLOGIA GIORNI")
+           ========================================================= */
+        .history-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 4px 0;
+        }
+
+        .day-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .day-card {
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+        .day-card.expanded {
+            border-color: var(--border-strong);
+        }
+
+        .day-row {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .day-top-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .day-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .day-date-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .day-date {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: capitalize;
+        }
+
+        .today-tag {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .mode-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            width: fit-content;
+            min-height: 28px;
+        }
+        .mode-pill.coppia {
+            background: var(--sky-bg);
+            color: var(--sky);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .mode-pill.solo {
+            background: var(--slate-pill);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+        .mode-pill.custom {
+            background: var(--amber-bg);
+            color: var(--amber);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+        }
+
+        /* 3-Option Mode Selector (Hero & Day Details) */
+        .mode-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: rgba(11, 15, 23, 0.45);
+            border: 1px solid var(--border-subtle);
+        }
+        .mode-bar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .mode-seg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+        }
+        .mode-seg button {
+            height: 34px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .mode-seg button.active-solo {
+            background: #e2e8f0;
+            color: #0b0f17;
+        }
+        .mode-seg button.active-coppia {
+            background: var(--sky);
+            color: #0b0f17;
+        }
+        .mode-seg button.active-custom {
+            background: var(--amber);
+            color: #0b0f17;
+        }
+        .custom-budget-row {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 2px;
+        }
+        .custom-budget-row.show {
+            display: flex;
+        }
+        .custom-budget-row span {
+            font-size: 12px;
+            color: var(--amber);
+            font-weight: 600;
+        }
+        .custom-mini-input {
+            width: 96px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: rgba(11, 15, 23, 0.8);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: right;
+            outline: none;
+        }
+
+        /* Sign Toggle (±) inside Quick Add Amount */
+        .amount-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .sign-btn {
+            position: absolute;
+            right: 5px;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sign-btn:hover {
+            border-color: var(--sky);
+            color: var(--sky);
+        }
+        .text-input.with-sign {
+            padding-left: 26px;
+            padding-right: 40px;
+            font-weight: 700;
+        }
+        .input-grid-wide {
+            display: grid;
+            grid-template-columns: 146px 1fr;
+            gap: 8px;
+        }
+
+        .expense-amt.income {
+            color: var(--emerald);
+        }
+        .income-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--emerald-bg);
+            color: var(--emerald);
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+
+        .day-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .day-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .day-stats .day-col:nth-child(2) {
+            text-align: center;
+        }
+
+        .day-stats .day-col:nth-child(3) {
+            text-align: right;
+        }
+
+        .day-col-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .day-col-val {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .day-chevron {
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        .day-card.expanded .day-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Expanded Day Body */
+        .day-details {
+            display: none;
+            padding: 0 14px 14px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(11, 15, 23, 0.35);
+        }
+        .day-card.expanded .day-details {
+            display: block;
+        }
+
+        .expense-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 12px;
+        }
+
+        .expense-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .expense-note {
+            font-size: 13px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .expense-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .expense-amt {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--rose);
+        }
+
+        .del-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .del-btn:hover {
+            color: var(--rose);
+            background: var(--rose-bg);
+        }
+
+        .empty-expenses {
+            padding: 12px 0 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .day-add-btn {
+            margin-top: 10px;
+            width: 100%;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            color: var(--sky);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           8. MODALS / BOTTOM SHEETS
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        @media (min-width: 520px) {
+            .modal-backdrop {
+                align-items: center;
+            }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 450px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--bg-surface-solid);
+            border: 1px solid var(--border-strong);
+            border-radius: 26px;
+            padding: 20px 18px calc(20px + var(--safe-bottom));
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chip {
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .chip:hover {
+            color: var(--text-primary);
+            border-color: var(--sky);
+        }
+
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-subtle);
+            margin: 2px 0;
+        }
+
+        .inline-confirm {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: var(--amber-bg);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            font-size: 12px;
+            color: #fde68a;
+        }
+        .inline-confirm.open { display: flex; }
+
+        .confirm-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .confirm-actions button {
+            flex: 1;
+            height: 36px;
+        }
+
+        details.guide-box {
+            background: rgba(11, 15, 23, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        details.guide-box summary {
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        details.guide-box ol {
+            padding-left: 18px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            line-height: 1.45;
+        }
+        details.guide-box code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1px 5px;
+            border-radius: 5px;
+            color: var(--sky);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* =========================================================
+           9. TOAST NOTIFICATION
+           ========================================================= */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + var(--safe-bottom));
+            transform: translate(-50%, 90px);
+            opacity: 0;
+            z-index: 100;
+            background: #f8fafc;
+            color: #0b0f17;
+            padding: 10px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
 </head>
 <body>
+    <div class="app-shell">
+        <!-- 1. STICKY TOP HEADER -->
+        <header class="top-header">
+            <h1 class="brand-title">Budget Giornaliero</h1>
+            <div class="header-actions">
+                <button type="button" class="sync-pill" id="header-sync-btn" onclick="openCloudModal()">
+                    <span class="sync-dot" id="sync-dot"></span>
+                    <span id="sync-label">Cloud non attivo</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="Impostazioni">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
 
-<div class="card">
-  <div class="title">Budget Residuo Erasmus</div>
-  <div id="balance" class="balance positive">0.00 €</div>
-  <div id="stats" class="stats">Caricamento...</div>
+        <main class="main-content">
+            <!-- 2. HERO BALANCE & EQUILIBRIUM CARD -->
+            <section class="glass-card hero-card">
+                <div class="hero-top">
+                    <div>
+                        <div class="hero-label">Livello Attuale</div>
+                        <div id="hero-balance" class="hero-balance tabular text-pos">+€66,00</div>
+                    </div>
+                    <span id="hero-status" class="status-badge pos">In attivo</span>
+                </div>
 
-  <!-- Riquadro inserimento cifre libere -->
-  <div class="input-row">
-    <input 
-      type="number" 
-      id="amount" 
-      step="0.01" 
-      placeholder="0.00 €" 
-      inputmode="decimal"
-      class="input-field"
-    >
-    <button class="btn-submit" onclick="addExpense()">Aggiungi</button>
-  </div>
+                <!-- Equilibrium Bar centered at €0 -->
+                <div class="eq-wrap">
+                    <div class="eq-track">
+                        <div class="eq-zero-line"></div>
+                        <div id="eq-fill" class="eq-fill pos" style="left: 50%; width: 30%;"></div>
+                    </div>
+                    <div class="eq-labels tabular">
+                        <span>-€100</span>
+                        <span>€0 (Pareggio)</span>
+                        <span>+€100</span>
+                    </div>
+                </div>
 
-  <!-- Tasti rapidi a 4 colonne -->
-  <div class="grid-btns">
-    <button class="btn-quick" onclick="quickAdd(1)">+1 €</button>
-    <button class="btn-quick" onclick="quickAdd(5)">+5 €</button>
-    <button class="btn-quick" onclick="quickAdd(10)">+10 €</button>
-    <button class="btn-quick neg" onclick="quickAdd(-1)">-1 €</button>
-  </div>
+                <!-- 3-Stat Row -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-label">Disponibile oggi</span>
+                        <span id="stat-today-avail" class="stat-val tabular">€12,00</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Media spesa/g</span>
+                        <span id="stat-avg-spend" class="stat-val tabular">€3,00</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Media budget/g</span>
+                        <span id="stat-avg-budget" class="stat-val tabular">€15,00</span>
+                    </div>
+                </div>
 
-  <div class="footer-actions">
-    <button class="btn-text" onclick="resetAll()">Azzera spese</button>
-  </div>
-</div>
+                <!-- Today 3-Option Mode Selector -->
+                <div class="mode-bar">
+                    <div class="mode-bar-head">
+                        <span>Modalità di oggi</span>
+                        <span id="today-mode-budget" class="tabular" style="color: var(--text-primary);">€15,00 / giorno</span>
+                    </div>
+                    <div class="mode-seg">
+                        <button type="button" id="today-btn-solo" onclick="setTodayMode('solo')">Da solo</button>
+                        <button type="button" id="today-btn-coppia" onclick="setTodayMode('coppia')">In coppia</button>
+                        <button type="button" id="today-btn-custom" onclick="setTodayMode('custom')">Custom</button>
+                    </div>
+                    <div id="today-custom-row" class="custom-budget-row">
+                        <span>Budget personalizzato (€):</span>
+                        <input type="text" id="today-custom-input" class="custom-mini-input tabular" inputmode="decimal" placeholder="es. 25" onchange="setTodayCustomBudget(this.value)">
+                    </div>
+                </div>
 
-<script>
-  // Parametri di calcolo
-  const START_DATE = new Date("2026-09-15T00:00:00");
-  const DAILY_BUDGET = 15;
+                <!-- Recovery Pill (only when balance < 0) -->
+                <div id="recovery-pill" class="recovery-pill"></div>
+            </section>
 
-  function getExpenses() {
-    return parseFloat(localStorage.getItem("erasmus_total_spent")) || 0;
-  }
+            <!-- 3. INTERACTIVE ROLLOVER CHART CARD -->
+            <section class="glass-card chart-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Andamento Livello</div>
+                        <div class="card-sub">Tocca un punto per i dettagli</div>
+                    </div>
+                    <button type="button" class="sim-toggle-btn" id="sim-toggle-btn" onclick="toggleSimPanel()">
+                        Simula 7 gg
+                    </button>
+                </div>
 
-  function setExpenses(val) {
-    localStorage.setItem("erasmus_total_spent", Math.max(0, val));
-  }
+                <div class="chart-container" id="chart-container">
+                    <canvas id="rollover-canvas"></canvas>
+                    <div id="chart-tooltip" class="chart-tooltip tabular"></div>
+                </div>
 
-  function render() {
-    const now = new Date();
-    // Calcolo giorni trascorsi effettivi
-    const diffTime = now.getTime() - START_DATE.getTime();
-    const daysPassed = Math.max(1, Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1);
-    
-    const totalAccrued = daysPassed * DAILY_BUDGET;
-    const spent = getExpenses();
-    const balance = totalAccrued - spent;
+                <!-- Collapsible 7-day Simulator -->
+                <div id="sim-panel" class="sim-panel">
+                    <div class="sim-row">
+                        <span>Spesa simulata: <strong id="sim-spend-val" class="tabular text-sky">€10/g</strong></span>
+                        <div class="segmented">
+                            <button type="button" id="sim-mode-solo" onclick="setSimMode('solo')">Solo</button>
+                            <button type="button" id="sim-mode-coppia" onclick="setSimMode('coppia')">Coppia</button>
+                        </div>
+                    </div>
+                    <input type="range" id="sim-slider" min="0" max="35" step="1" value="10" oninput="onSimSlider(this.value)">
+                </div>
+            </section>
 
-    const balEl = document.getElementById("balance");
-    balEl.innerText = (balance >= 0 ? "+" : "") + balance.toFixed(2) + " €";
-    balEl.className = "balance " + (balance >= 0 ? "positive" : "negative");
+            <!-- 4. QUICK ADD EXPENSE CARD -->
+            <section class="glass-card add-card" id="quick-add-card">
+                <div class="card-header">
+                    <div class="card-title">Aggiungi Spesa / Entrata</div>
+                    <span id="add-date-hint" class="card-sub">Oggi</span>
+                </div>
+                <form id="expense-form" onsubmit="handleAddExpense(event)" style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="input-grid-wide">
+                        <div class="amount-wrap">
+                            <span class="euro-prefix">€</span>
+                            <input type="text" id="exp-amount" class="text-input with-sign tabular" inputmode="decimal" placeholder="0,00 / -100" required autocomplete="off">
+                            <button type="button" class="sign-btn" onclick="toggleAmountSign()" title="Inverti segno (+/-)">±</button>
+                        </div>
+                        <input type="text" id="exp-note" class="text-input" placeholder="Nota (es. -100 regalo)" autocomplete="off">
+                    </div>
+                    <div class="add-bottom-row">
+                        <input type="date" id="exp-date" class="date-input" onchange="updateAddDateHint()">
+                        <button type="submit" class="btn-primary">+ Aggiungi</button>
+                    </div>
+                </form>
+            </section>
 
-    document.getElementById("stats").innerText = `Giorno: ${daysPassed} | Spesi: ${spent.toFixed(2)} €`;
-  }
+            <!-- 5. DAILY HISTORY LIST -->
+            <section class="history-section">
+                <div class="section-head">
+                    <h2 class="card-title">Cronologia Giorni</h2>
+                    <span id="history-count" class="card-sub">1 giorno</span>
+                </div>
+                <div id="day-list" class="day-list"></div>
+            </section>
+        </main>
+    </div>
 
-  function addExpense() {
-    const input = document.getElementById("amount");
-    const val = parseFloat(input.value.replace(",", "."));
-    if (!isNaN(val) && val > 0) {
-      setExpenses(getExpenses() + val);
-      input.value = "";
-      input.blur(); // Chiude la tastiera a schermo
-      render();
-    }
-  }
+    <!-- 6. GITHUB GIST CLOUD SYNC MODAL -->
+    <div id="cloud-modal" class="modal-backdrop" onclick="if(event.target === this) closeCloudModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title">Cloud Sync (GitHub Gist)</div>
+                    <div id="cloud-meta" class="card-sub">Salvataggio automatico su Gist privato</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeCloudModal()" aria-label="Chiudi">✕</button>
+            </div>
 
-  function quickAdd(val) {
-    setExpenses(getExpenses() + val);
-    render();
-  }
+            <div class="form-group">
+                <label class="form-label" for="cloud-token">GitHub Personal Access Token</label>
+                <div class="input-with-btn">
+                    <input type="password" id="cloud-token" class="text-input" placeholder="ghp_..." autocomplete="off">
+                    <button type="button" class="btn-secondary" id="toggle-token-btn" onclick="toggleTokenVis()">Mostra</button>
+                </div>
+            </div>
 
-  function resetAll() {
-    if (confirm("Vuoi azzerare tutte le spese registrate finora?")) {
-      setExpenses(0);
-      render();
-    }
-  }
+            <div class="form-group">
+                <label class="form-label" for="cloud-gist-id">
+                    <span>Gist ID (opzionale al primo avvio)</span>
+                </label>
+                <input type="text" id="cloud-gist-id" class="text-input" placeholder="Lascia vuoto per crearne uno nuovo" autocomplete="off">
+            </div>
 
-  // Supporto pressione tasto invio su tastiera mobile
-  document.getElementById("amount").addEventListener("keyup", function(e) {
-    if (e.key === "Enter") addExpense();
-  });
+            <details class="guide-box">
+                <summary>
+                    <span>Come creare il Token GitHub (1 min)</span>
+                    <span>▾</span>
+                </summary>
+                <ol>
+                    <li>Apri GitHub → <strong>Settings</strong> → <strong>Developer settings</strong>.</li>
+                    <li>Vai su <strong>Personal access tokens</strong> → <strong>Tokens (classic)</strong>.</li>
+                    <li>Clicca <strong>Generate new token (classic)</strong>, scegli un nome e imposta la scadenza (es. <em>No expiration</em>).</li>
+                    <li>Spunta <strong>solo</strong> la casella <code>gist</code> e genera il token.</li>
+                    <li>Incolla il codice <code>ghp_...</code> qui sopra e premi <strong>Salva e Sincronizza ora</strong>.</li>
+                </ol>
+            </details>
 
-  render();
-</script>
+            <button type="button" class="btn-primary" style="width:100%;" onclick="saveCloudAndSync()">Salva e Sincronizza ora</button>
 
+            <div id="download-confirm" class="inline-confirm">
+                <span>Sovrascrivere i dati locali con quelli salvati nel Cloud?</span>
+                <div class="confirm-actions">
+                    <button type="button" class="btn-secondary" onclick="toggleConfirm('download-confirm', false)">Annulla</button>
+                    <button type="button" class="btn-primary" onclick="forceDownloadCloud()">Sì, scarica</button>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="toggleConfirm('download-confirm', true)">Forza download dal Cloud</button>
+
+            <button type="button" class="btn-danger" style="width:100%;" onclick="disconnectCloud()">Disconnetti Cloud</button>
+        </div>
+    </div>
+
+    <!-- 7. SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-backdrop" onclick="if(event.target === this) closeSettingsModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div class="modal-title">Impostazioni</div>
+                <button type="button" class="icon-btn" onclick="closeSettingsModal()" aria-label="Chiudi">✕</button>
+            </div>
+
+            <div class="form-group">
+                <div class="form-label">
+                    <span>Budget "Da solo" (€ / giorno)</span>
+                    <div class="chip-row">
+                        <button type="button" class="chip" onclick="setInputVal('set-solo', 10)">€10</button>
+                        <button type="button" class="chip" onclick="setInputVal('set-solo', 15)">€15</button>
+                    </div>
+                </div>
+                <input type="text" id="set-solo" class="text-input tabular" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <div class="form-label">
+                    <span>Budget "In coppia" (€ / giorno)</span>
+                    <div class="chip-row">
+                        <button type="button" class="chip" onclick="setInputVal('set-coppia', 15)">€15</button>
+                        <button type="button" class="chip" onclick="setInputVal('set-coppia', 20)">€20</button>
+                    </div>
+                </div>
+                <input type="text" id="set-coppia" class="text-input tabular" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="set-initial">Saldo iniziale (€)</label>
+                <input type="text" id="set-initial" class="text-input tabular" inputmode="decimal">
+            </div>
+
+            <button type="button" class="btn-primary" style="width:100%;" onclick="saveSettings()">Salva impostazioni</button>
+
+            <div class="divider"></div>
+
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="closeSettingsModal(); openCloudModal();">
+                Configura Cloud Sync (GitHub Gist)
+            </button>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn-secondary" onclick="exportJSON()">Esporta JSON</button>
+                <label class="btn-secondary" style="cursor:pointer;">
+                    Importa JSON
+                    <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importJSON(event)">
+                </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div id="reset-confirm" class="inline-confirm">
+                <span>Azzera tutte le spese e riparti da oggi con saldo €0,00?</span>
+                <div class="confirm-actions">
+                    <button type="button" class="btn-secondary" onclick="toggleConfirm('reset-confirm', false)">Annulla</button>
+                    <button type="button" class="btn-danger" onclick="confirmResetToday()">Sì, azzera</button>
+                </div>
+            </div>
+            <button type="button" class="btn-danger" style="width:100%;" onclick="toggleConfirm('reset-confirm', true)">Azzera e riparti da oggi</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        /* =========================================================
+           1. CONSTANTS & DATE UTILITIES
+           ========================================================= */
+        const STORAGE_KEY = 'budget_giornaliero_state_v3';
+        const CLOUD_KEY = 'budget_giornaliero_cloud_v3';
+        const GIST_FILE = 'budget_livello_data.json';
+        const INITIAL_START_DATE = '2026-12-09';
+
+        function toISO(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function fromISO(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function addDays(iso, delta) {
+            const dt = fromISO(iso);
+            dt.setDate(dt.getDate() + delta);
+            return toISO(dt);
+        }
+
+        function getTodayISO() {
+            const realToday = toISO(new Date());
+            // Keep at least INITIAL_START_DATE if device clock is earlier
+            return realToday < state.startDate ? state.startDate : realToday;
+        }
+
+        function formatEuro(val, withSign = false) {
+            const num = Number(val) || 0;
+            const abs = Math.abs(num).toFixed(2).replace('.', ',');
+            if (num < -0.004) return `-€${abs}`;
+            if (num > 0.004 && withSign) return `+€${abs}`;
+            return `€${abs}`;
+        }
+
+        function parseDecimal(str) {
+            if (typeof str === 'number') return str;
+            const cleaned = String(str || '').trim().replace(',', '.');
+            const val = parseFloat(cleaned);
+            return isNaN(val) ? NaN : Math.round(val * 100) / 100;
+        }
+
+        function formatItDate(iso) {
+            const dt = fromISO(iso);
+            return dt.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        /* =========================================================
+           2. STATE & PERSISTENCE
+           ========================================================= */
+        function createDefaultState() {
+            return {
+                version: 3,
+                updatedAt: new Date().toISOString(),
+                startDate: INITIAL_START_DATE,
+                initialBalance: 54.00,
+                soloBudget: 10.00,
+                coppiaBudget: 15.00,
+                days: {
+                    [INITIAL_START_DATE]: {
+                        mode: 'coppia',
+                        customBudget: null,
+                        expenses: [
+                            { id: 'init_1', amount: 3.00, note: 'Spesa di oggi' }
+                        ]
+                    }
+                }
+            };
+        }
+
+        let state = createDefaultState();
+        let cloud = { token: '', gistId: '', lastSync: null };
+        let expandedDays = new Set();
+        let simOpen = false;
+        let simMode = 'solo';
+        let simSpend = 10;
+        let syncTimer = null;
+        let chartHitPoints = [];
+
+        function loadLocal() {
+            try {
+                const rawCloud = localStorage.getItem(CLOUD_KEY);
+                if (rawCloud) cloud = { ...cloud, ...JSON.parse(rawCloud) };
+            } catch (e) { /* ignore */ }
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.days === 'object') {
+                        state = { ...createDefaultState(), ...parsed };
+                    }
+                }
+            } catch (e) { /* ignore */ }
+
+            fillMissingDays();
+            saveLocal(false);
+        }
+
+        function saveLocal(triggerSync = true) {
+            state.updatedAt = new Date().toISOString();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) { /* ignore */ }
+            if (triggerSync && cloud.token) {
+                scheduleCloudSync();
+            }
+        }
+
+        function saveCloudCfg() {
+            try {
+                localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud));
+            } catch (e) { /* ignore */ }
+        }
+
+        function fillMissingDays() {
+            const today = getTodayISO();
+            const keys = Object.keys(state.days).sort();
+            let lastMode = 'coppia';
+            let lastCustom = null;
+            if (keys.length > 0) {
+                const firstRec = state.days[keys[0]];
+                lastMode = firstRec.mode || 'coppia';
+                lastCustom = firstRec.customBudget ?? null;
+            }
+
+            let cur = state.startDate;
+            let guard = 0;
+            while (cur <= today && guard < 1500) {
+                if (!state.days[cur]) {
+                    // Inherit exact mode and custom budget from previous day
+                    state.days[cur] = {
+                        mode: lastMode,
+                        customBudget: lastMode === 'custom' ? lastCustom : null,
+                        expenses: []
+                    };
+                } else {
+                    lastMode = state.days[cur].mode || lastMode;
+                    lastCustom = state.days[cur].customBudget ?? lastCustom;
+                }
+                cur = addDays(cur, 1);
+                guard++;
+            }
+        }
+
+        function getDayBudget(rec) {
+            if (!rec) return Number(state.coppiaBudget);
+            if (rec.mode === 'custom' && rec.customBudget !== null && rec.customBudget !== undefined && !isNaN(Number(rec.customBudget))) {
+                return Number(rec.customBudget);
+            }
+            return rec.mode === 'solo' ? Number(state.soloBudget) : Number(state.coppiaBudget);
+        }
+
+        /* =========================================================
+           3. ROLLOVER ENGINE
+           ========================================================= */
+        function computeHistory() {
+            fillMissingDays();
+            const today = getTodayISO();
+            const allDates = Object.keys(state.days)
+                .filter(d => d >= state.startDate && d <= today)
+                .sort();
+
+            let running = Number(state.initialBalance) || 0;
+            const series = allDates.map(date => {
+                const rec = state.days[date] || { mode: 'coppia', customBudget: null, expenses: [] };
+                const budget = getDayBudget(rec);
+                const spent = (rec.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+                const net = Math.round((budget - spent) * 100) / 100;
+                running = Math.round((running + net) * 100) / 100;
+                return {
+                    date,
+                    mode: rec.mode || 'coppia',
+                    customBudget: rec.customBudget ?? null,
+                    budget,
+                    spent: Math.round(spent * 100) / 100,
+                    net,
+                    balance: running,
+                    expenses: rec.expenses || []
+                };
+            });
+
+            return series;
+        }
+
+        /* =========================================================
+           4. RENDERING UI
+           ========================================================= */
+        function renderAll() {
+            const series = computeHistory();
+            renderHero(series);
+            renderChart(series);
+            renderHistory(series);
+            syncDateInputBounds();
+        }
+
+        function renderHero(series) {
+            const latest = series[series.length - 1];
+            const balance = latest ? latest.balance : Number(state.initialBalance);
+            const balEl = document.getElementById('hero-balance');
+            const statusEl = document.getElementById('hero-status');
+            const eqFill = document.getElementById('eq-fill');
+            const recPill = document.getElementById('recovery-pill');
+
+            balEl.textContent = formatEuro(balance, true);
+            const isNeg = balance < -0.004;
+
+            balEl.className = `hero-balance tabular ${isNeg ? 'text-neg' : 'text-pos'}`;
+            statusEl.className = `status-badge ${isNeg ? 'neg' : 'pos'}`;
+            statusEl.textContent = isNeg ? 'Sotto zero' : 'In attivo';
+
+            // Equilibrium bar: -100 to +100 centered at 50%
+            const pct = Math.min(50, (Math.abs(balance) / 100) * 50);
+            if (isNeg) {
+                eqFill.className = 'eq-fill neg';
+                eqFill.style.left = `${50 - pct}%`;
+                eqFill.style.width = `${pct}%`;
+            } else {
+                eqFill.className = 'eq-fill pos';
+                eqFill.style.left = '50%';
+                eqFill.style.width = `${pct}%`;
+            }
+
+            // 3-stat row
+            const availToday = latest ? (latest.budget - latest.spent) : 0;
+            const availEl = document.getElementById('stat-today-avail');
+            availEl.textContent = formatEuro(availToday);
+            availEl.className = `stat-val tabular ${availToday < -0.004 ? 'text-neg' : 'text-pos'}`;
+
+            const count = series.length || 1;
+            const avgSpend = series.reduce((s, d) => s + d.spent, 0) / count;
+            const avgBudget = series.reduce((s, d) => s + d.budget, 0) / count;
+            document.getElementById('stat-avg-spend').textContent = formatEuro(avgSpend);
+            document.getElementById('stat-avg-budget').textContent = formatEuro(avgBudget);
+
+            // Recovery pill when negative
+            if (isNeg) {
+                const daysZero = Math.ceil(Math.abs(balance) / Math.max(1, avgBudget));
+                recPill.innerHTML = `<strong>Recupero:</strong> con spesa €0/g (budget medio ${formatEuro(avgBudget)}/g) torni a €0 in <strong>${daysZero} ${daysZero === 1 ? 'giorno' : 'giorni'}</strong>.`;
+                recPill.classList.add('show');
+            } else {
+                recPill.classList.remove('show');
+            }
+
+            // Update Today 3-Option Mode Selector
+            if (latest) {
+                document.getElementById('today-mode-budget').textContent = `${formatEuro(latest.budget)} / giorno`;
+                document.getElementById('today-btn-solo').className = latest.mode === 'solo' ? 'active-solo' : '';
+                document.getElementById('today-btn-coppia').className = latest.mode === 'coppia' ? 'active-coppia' : '';
+                document.getElementById('today-btn-custom').className = latest.mode === 'custom' ? 'active-custom' : '';
+
+                const customRow = document.getElementById('today-custom-row');
+                const customInp = document.getElementById('today-custom-input');
+                if (latest.mode === 'custom') {
+                    customRow.classList.add('show');
+                    if (document.activeElement !== customInp) {
+                        customInp.value = latest.customBudget !== null ? latest.customBudget : latest.budget;
+                    }
+                } else {
+                    customRow.classList.remove('show');
+                }
+            }
+        }
+
+        function renderHistory(series) {
+            const listEl = document.getElementById('day-list');
+            const countEl = document.getElementById('history-count');
+            const today = getTodayISO();
+
+            countEl.textContent = `${series.length} ${series.length === 1 ? 'giorno' : 'giorni'}`;
+
+            const rev = [...series].reverse();
+            listEl.innerHTML = rev.map(d => {
+                const isExp = expandedDays.has(d.date);
+                const isToday = d.date === today;
+                const modeLabel = d.mode === 'solo'
+                    ? `Solo (€${state.soloBudget})`
+                    : d.mode === 'custom'
+                        ? `Custom (€${d.budget})`
+                        : `Coppia (€${state.coppiaBudget})`;
+                const netCls = d.net < -0.004 ? 'text-neg' : 'text-pos';
+                const balCls = d.balance < -0.004 ? 'text-neg' : 'text-pos';
+
+                const expHtml = d.expenses.length === 0
+                    ? `<div class="empty-expenses">Nessuna spesa registrata</div>`
+                    : `<div class="expense-list">
+                        ${d.expenses.map(ex => {
+                            const isIncome = Number(ex.amount) < 0;
+                            return `
+                                <div class="expense-item">
+                                    <div style="display:flex; align-items:center; min-width:0;">
+                                        ${isIncome ? '<span class="income-badge">+ Entrata</span>' : ''}
+                                        <span class="expense-note">${escapeHtml(ex.note || (isIncome ? 'Entrata extra' : 'Spesa'))}</span>
+                                    </div>
+                                    <div class="expense-right">
+                                        <span class="expense-amt tabular ${isIncome ? 'income' : ''}">${isIncome ? '+' + formatEuro(Math.abs(ex.amount)) : '-' + formatEuro(ex.amount)}</span>
+                                        <button type="button" class="del-btn" onclick="deleteExpense('${d.date}', '${ex.id}')" aria-label="Elimina">✕</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                       </div>`;
+
+                return `
+                    <article class="glass-card day-card ${isExp ? 'expanded' : ''}">
+                        <div class="day-row" onclick="toggleExpandDay('${d.date}')">
+                            <div class="day-top-line">
+                                <div class="day-left">
+                                    <div class="day-date-line">
+                                        <span class="day-date">${formatItDate(d.date)}</span>
+                                        ${isToday ? '<span class="today-tag">Oggi</span>' : ''}
+                                    </div>
+                                    <button type="button" class="mode-pill ${d.mode}" onclick="toggleDayMode('${d.date}', event)">
+                                        ${modeLabel}
+                                    </button>
+                                </div>
+                                <svg class="day-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                            <div class="day-stats tabular">
+                                <div class="day-col">
+                                    <span class="day-col-label">Speso</span>
+                                    <span class="day-col-val">${formatEuro(d.spent)}</span>
+                                </div>
+                                <div class="day-col">
+                                    <span class="day-col-label">Netto</span>
+                                    <span class="day-col-val ${netCls}">${formatEuro(d.net, true)}</span>
+                                </div>
+                                <div class="day-col">
+                                    <span class="day-col-label">Livello</span>
+                                    <span class="day-col-val ${balCls}">${formatEuro(d.balance, true)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-details">
+                            <!-- Per-day 3-option mode selector -->
+                            <div class="mode-bar" style="margin-top: 12px;">
+                                <div class="mode-seg">
+                                    <button type="button" class="${d.mode === 'solo' ? 'active-solo' : ''}" onclick="setDayMode('${d.date}', 'solo')">Da solo</button>
+                                    <button type="button" class="${d.mode === 'coppia' ? 'active-coppia' : ''}" onclick="setDayMode('${d.date}', 'coppia')">In coppia</button>
+                                    <button type="button" class="${d.mode === 'custom' ? 'active-custom' : ''}" onclick="setDayMode('${d.date}', 'custom')">Custom</button>
+                                </div>
+                                <div class="custom-budget-row ${d.mode === 'custom' ? 'show' : ''}">
+                                    <span>Budget del giorno (€):</span>
+                                    <input type="text" class="custom-mini-input tabular" inputmode="decimal" value="${d.customBudget !== null ? d.customBudget : d.budget}" onchange="setDayCustomBudget('${d.date}', this.value)">
+                                </div>
+                            </div>
+                            ${expHtml}
+                            <button type="button" class="day-add-btn" onclick="quickFocusDate('${d.date}')">
+                                + Aggiungi spesa/entrata al ${formatItDate(d.date)}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           5. CUSTOM HI-DPI HTML5 CANVAS CHART
+           ========================================================= */
+        function renderChart(seriesParam) {
+            const series = seriesParam || computeHistory();
+            const container = document.getElementById('chart-container');
+            const canvas = document.getElementById('rollover-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const dpr = window.devicePixelRatio || 1;
+            const W = container.clientWidth || 340;
+            const H = container.clientHeight || 190;
+            canvas.width = Math.round(W * dpr);
+            canvas.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            // Build simulation points if enabled
+            const simPoints = [];
+            if (simOpen && series.length > 0) {
+                let simBal = series[series.length - 1].balance;
+                const lastDate = series[series.length - 1].date;
+                const simBudget = simMode === 'solo' ? Number(state.soloBudget) : Number(state.coppiaBudget);
+                for (let i = 1; i <= 7; i++) {
+                    simBal = Math.round((simBal + simBudget - simSpend) * 100) / 100;
+                    simPoints.push({ date: addDays(lastDate, i), balance: simBal, isSim: true });
+                }
+            }
+
+            const allPts = [...series, ...simPoints];
+            const values = allPts.map(p => p.balance).concat([0]);
+            let maxV = Math.max(...values, 15);
+            let minV = Math.min(...values, -15);
+            const padV = Math.max(10, (maxV - minV) * 0.16);
+            maxV += padV;
+            minV -= padV;
+
+            const padL = 44;
+            const padR = 16;
+            const padT = 18;
+            const padB = 26;
+            const plotW = Math.max(60, W - padL - padR);
+            const plotH = Math.max(60, H - padT - padB);
+
+            const xAt = (i) => allPts.length === 1 ? padL + plotW / 2 : padL + (i / (allPts.length - 1)) * plotW;
+            const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+            const yZero = yAt(0);
+
+            // Y-axis labels
+            ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(formatEuro(maxV, true).replace(',00', ''), padL - 6, padT + 2);
+            ctx.fillText(formatEuro(minV, true).replace(',00', ''), padL - 6, padT + plotH - 2);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('€0', padL - 6, yZero);
+
+            // Dashed €0 baseline
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(padL, yZero);
+            ctx.lineTo(W - padR, yZero);
+            ctx.stroke();
+            ctx.restore();
+
+            // Real data coordinates
+            const realCoords = series.map((p, i) => ({ x: xAt(i), y: yAt(p.balance), data: p }));
+
+            if (realCoords.length > 0) {
+                // Gradient fill under/over €0
+                const lastBal = series[series.length - 1].balance;
+                const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                if (lastBal >= 0) {
+                    grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+                    grad.addColorStop(1, 'rgba(16, 185, 129, 0.01)');
+                } else {
+                    grad.addColorStop(0, 'rgba(244, 63, 94, 0.02)');
+                    grad.addColorStop(1, 'rgba(244, 63, 94, 0.28)');
+                }
+
+                if (realCoords.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(realCoords[0].x, yZero);
+                    realCoords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                    ctx.lineTo(realCoords[realCoords.length - 1].x, yZero);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    // Main line
+                    ctx.beginPath();
+                    realCoords.forEach((pt, idx) => {
+                        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    });
+                    ctx.strokeStyle = lastBal >= 0 ? '#10b981' : '#f43f5e';
+                    ctx.lineWidth = 2.5;
+                    ctx.lineJoin = 'round';
+                    ctx.stroke();
+                }
+            }
+
+            // Simulation dashed line
+            const simCoords = [];
+            if (simPoints.length > 0 && realCoords.length > 0) {
+                const startPt = realCoords[realCoords.length - 1];
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([5, 5]);
+                ctx.moveTo(startPt.x, startPt.y);
+                simPoints.forEach((sp, idx) => {
+                    const sx = xAt(series.length + idx);
+                    const sy = yAt(sp.balance);
+                    simCoords.push({ x: sx, y: sy, data: sp });
+                    ctx.lineTo(sx, sy);
+                });
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                simCoords.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0b0f17';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.stroke();
+                });
+            }
+
+            // Real data dots
+            realCoords.forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
+                ctx.fillStyle = pt.data.balance < -0.004 ? '#f43f5e' : '#10b981';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0b0f17';
+                ctx.stroke();
+            });
+
+            // X-axis labels
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const step = Math.max(1, Math.ceil(allPts.length / 5));
+            allPts.forEach((p, i) => {
+                if (i % step === 0 || i === allPts.length - 1) {
+                    const dt = fromISO(p.date);
+                    ctx.fillText(`${dt.getDate()}/${dt.getMonth() + 1}`, xAt(i), H - 18);
+                }
+            });
+
+            chartHitPoints = [...realCoords, ...simCoords];
+        }
+
+        function handleChartPointer(e) {
+            if (!chartHitPoints.length) return;
+            const container = document.getElementById('chart-container');
+            const tip = document.getElementById('chart-tooltip');
+            const rect = container.getBoundingClientRect();
+            const touch = e.touches && e.touches[0];
+            const clientX = touch ? touch.clientX : e.clientX;
+            const clientY = touch ? touch.clientY : e.clientY;
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            let best = null;
+            let bestDist = Infinity;
+            for (const pt of chartHitPoints) {
+                const d = Math.hypot(pt.x - x, pt.y - y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = pt;
+                }
+            }
+
+            if (!best || bestDist > 42) {
+                hideChartTooltip();
+                return;
+            }
+
+            const tag = best.data.isSim ? ' (Sim)' : '';
+            tip.textContent = `${formatItDate(best.data.date)}${tag}: ${formatEuro(best.data.balance, true)}`;
+            tip.classList.add('visible');
+
+            const tipW = tip.offsetWidth || 120;
+            const left = Math.max(8, Math.min(rect.width - tipW - 8, best.x - tipW / 2));
+            const top = Math.max(8, best.y - 36);
+            tip.style.left = `${left}px`;
+            tip.style.top = `${top}px`;
+        }
+
+        function hideChartTooltip() {
+            const tip = document.getElementById('chart-tooltip');
+            if (tip) tip.classList.remove('visible');
+        }
+
+        /* =========================================================
+           6. QUICK ADD & DAY INTERACTIONS
+           ========================================================= */
+        function syncDateInputBounds() {
+            const inp = document.getElementById('exp-date');
+            if (!inp) return;
+            const today = getTodayISO();
+            inp.min = state.startDate;
+            inp.max = today;
+            if (!inp.value || inp.value < state.startDate || inp.value > today) {
+                inp.value = today;
+            }
+            updateAddDateHint();
+        }
+
+        function updateAddDateHint() {
+            const inp = document.getElementById('exp-date');
+            const hint = document.getElementById('add-date-hint');
+            if (!inp || !hint) return;
+            const val = inp.value || getTodayISO();
+            hint.textContent = val === getTodayISO() ? 'Oggi' : formatItDate(val);
+        }
+
+        function toggleAmountSign() {
+            const inp = document.getElementById('exp-amount');
+            const val = inp.value.trim();
+            if (!val) {
+                inp.value = '-';
+            } else if (val.startsWith('-')) {
+                inp.value = val.slice(1);
+            } else {
+                inp.value = '-' + val;
+            }
+            inp.focus();
+        }
+
+        function handleAddExpense(e) {
+            e.preventDefault();
+            const amtInput = document.getElementById('exp-amount');
+            const noteInput = document.getElementById('exp-note');
+            const dateVal = document.getElementById('exp-date').value || getTodayISO();
+            const amount = parseDecimal(amtInput.value);
+
+            if (isNaN(amount) || amount === 0) {
+                showToast('Inserisci un importo valido (es. 5 o -100)');
+                return;
+            }
+
+            if (!state.days[dateVal]) {
+                state.days[dateVal] = { mode: 'coppia', customBudget: null, expenses: [] };
+            }
+
+            const isIncome = amount < 0;
+            state.days[dateVal].expenses.push({
+                id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                amount,
+                note: noteInput.value.trim() || (isIncome ? 'Entrata extra' : 'Spesa')
+            });
+
+            expandedDays.add(dateVal);
+            amtInput.value = '';
+            noteInput.value = '';
+            saveLocal(true);
+            renderAll();
+            showToast(isIncome ? `Aggiunta entrata di +${formatEuro(Math.abs(amount))}` : `Aggiunta spesa di ${formatEuro(amount)}`);
+        }
+
+        function deleteExpense(date, id) {
+            const rec = state.days[date];
+            if (!rec) return;
+            rec.expenses = rec.expenses.filter(ex => ex.id !== id);
+            saveLocal(true);
+            renderAll();
+            showToast('Voce eliminata');
+        }
+
+        function toggleDayMode(date, e) {
+            if (e) e.stopPropagation();
+            if (!state.days[date]) return;
+            const cur = state.days[date].mode || 'coppia';
+            const next = cur === 'solo' ? 'coppia' : 'solo';
+            setDayMode(date, next);
+        }
+
+        function setTodayMode(mode) {
+            setDayMode(getTodayISO(), mode);
+        }
+
+        function setTodayCustomBudget(val) {
+            setDayCustomBudget(getTodayISO(), val);
+        }
+
+        function setDayMode(date, mode) {
+            if (!state.days[date]) {
+                state.days[date] = { mode, customBudget: null, expenses: [] };
+            }
+            const rec = state.days[date];
+            if (mode === 'custom') {
+                if (rec.customBudget === null || rec.customBudget === undefined) {
+                    rec.customBudget = getDayBudget(rec);
+                }
+            }
+            rec.mode = mode;
+            saveLocal(true);
+            renderAll();
+        }
+
+        function setDayCustomBudget(date, val) {
+            const num = parseDecimal(val);
+            if (isNaN(num) || num < 0) {
+                showToast('Inserisci un budget valido (es. 0 o 25)');
+                renderAll();
+                return;
+            }
+            if (!state.days[date]) {
+                state.days[date] = { mode: 'custom', customBudget: num, expenses: [] };
+            } else {
+                state.days[date].mode = 'custom';
+                state.days[date].customBudget = num;
+            }
+            saveLocal(true);
+            renderAll();
+        }
+
+        function toggleExpandDay(date) {
+            if (expandedDays.has(date)) expandedDays.delete(date);
+            else expandedDays.add(date);
+            renderHistory(computeHistory());
+        }
+
+        function quickFocusDate(date) {
+            const dateInp = document.getElementById('exp-date');
+            dateInp.value = date;
+            updateAddDateHint();
+            document.getElementById('quick-add-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('exp-amount').focus(), 250);
+        }
+
+        function toggleSimPanel() {
+            simOpen = !simOpen;
+            if (simOpen) {
+                const todayRec = state.days[getTodayISO()];
+                if (todayRec && (todayRec.mode === 'solo' || todayRec.mode === 'coppia')) {
+                    simMode = todayRec.mode;
+                }
+            }
+            document.getElementById('sim-panel').classList.toggle('open', simOpen);
+            document.getElementById('sim-toggle-btn').textContent = simOpen ? 'Chiudi sim.' : 'Simula 7 gg';
+            updateSimButtons();
+            renderChart();
+        }
+
+        function setSimMode(mode) {
+            simMode = mode;
+            updateSimButtons();
+            renderChart();
+        }
+
+        function updateSimButtons() {
+            document.getElementById('sim-mode-solo').className = simMode === 'solo' ? 'active' : '';
+            document.getElementById('sim-mode-coppia').className = simMode === 'coppia' ? 'active' : '';
+        }
+
+        function onSimSlider(val) {
+            simSpend = Number(val);
+            document.getElementById('sim-spend-val').textContent = `€${simSpend}/g`;
+            renderChart();
+        }
+
+        /* =========================================================
+           7. GITHUB GIST PRIVATE CLOUD SYNC
+           ========================================================= */
+        function setSyncUI(status, text) {
+            const dot = document.getElementById('sync-dot');
+            const lbl = document.getElementById('sync-label');
+            dot.className = `sync-dot ${status}`;
+            lbl.textContent = text;
+        }
+
+        function scheduleCloudSync() {
+            setSyncUI('syncing', 'Salvataggio...');
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => pushGist(false), 800);
+        }
+
+        async function pushGist(manual = false) {
+            if (!cloud.token) {
+                setSyncUI('', 'Cloud non attivo');
+                if (manual) showToast('Inserisci il Token GitHub');
+                return;
+            }
+            setSyncUI('syncing', 'Salvataggio...');
+
+            const isNew = !cloud.gistId;
+            const url = isNew
+                ? 'https://api.github.com/gists'
+                : `https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`;
+
+            const body = {
+                description: 'Budget Giornaliero — Backup privato',
+                public: false,
+                files: {
+                    [GIST_FILE]: {
+                        content: JSON.stringify(state, null, 2)
+                    }
+                }
+            };
+
+            try {
+                const res = await fetch(url, {
+                    method: isNew ? 'POST' : 'PATCH',
+                    headers: {
+                        'Authorization': `token ${cloud.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (isNew && data.id) {
+                    cloud.gistId = data.id;
+                    document.getElementById('cloud-gist-id').value = data.id;
+                }
+                cloud.lastSync = new Date().toISOString();
+                saveCloudCfg();
+                setSyncUI('synced', 'Sincronizzato');
+                updateCloudMeta();
+                if (manual) showToast(isNew ? 'Gist creato e sincronizzato!' : 'Sincronizzato sul Cloud!');
+            } catch (err) {
+                setSyncUI('error', 'Errore sync');
+                if (manual) showToast('Errore sync: verifica Token o Gist ID');
+            }
+        }
+
+        async function pullGist(silent = true) {
+            if (!cloud.token || !cloud.gistId) {
+                setSyncUI('', 'Cloud non attivo');
+                return;
+            }
+            setSyncUI('syncing', 'Controllo...');
+            try {
+                const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
+                    headers: {
+                        'Authorization': `token ${cloud.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const file = data.files && data.files[GIST_FILE];
+                if (!file || !file.content) throw new Error('File mancante');
+
+                const remote = JSON.parse(file.content);
+                const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+                const lTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+
+                if (!silent || rTime > lTime) {
+                    state = { ...createDefaultState(), ...remote, version: 3 };
+                    fillMissingDays();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    renderAll();
+                    showToast(silent ? 'Aggiornato dal Cloud' : 'Dati scaricati dal Cloud!');
+                }
+                cloud.lastSync = new Date().toISOString();
+                saveCloudCfg();
+                setSyncUI('synced', 'Sincronizzato');
+                updateCloudMeta();
+            } catch (err) {
+                setSyncUI('error', 'Errore sync');
+                if (!silent) showToast('Errore download dal Cloud');
+            }
+        }
+
+        function openCloudModal() {
+            document.getElementById('cloud-token').value = cloud.token || '';
+            document.getElementById('cloud-gist-id').value = cloud.gistId || '';
+            document.getElementById('cloud-token').type = 'password';
+            document.getElementById('toggle-token-btn').textContent = 'Mostra';
+            toggleConfirm('download-confirm', false);
+            updateCloudMeta();
+            document.getElementById('cloud-modal').classList.add('open');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloud-modal').classList.remove('open');
+        }
+
+        function updateCloudMeta() {
+            const el = document.getElementById('cloud-meta');
+            if (cloud.lastSync) {
+                const dt = new Date(cloud.lastSync);
+                el.textContent = `Ultimo sync: ${dt.toLocaleDateString('it-IT')} ${dt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+            } else {
+                el.textContent = 'Salvataggio automatico su Gist privato';
+            }
+        }
+
+        function toggleTokenVis() {
+            const inp = document.getElementById('cloud-token');
+            const btn = document.getElementById('toggle-token-btn');
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Nascondi' : 'Mostra';
+        }
+
+        function saveCloudAndSync() {
+            cloud.token = document.getElementById('cloud-token').value.trim();
+            cloud.gistId = document.getElementById('cloud-gist-id').value.trim();
+            saveCloudCfg();
+            pushGist(true);
+        }
+
+        function forceDownloadCloud() {
+            cloud.token = document.getElementById('cloud-token').value.trim();
+            cloud.gistId = document.getElementById('cloud-gist-id').value.trim();
+            saveCloudCfg();
+            toggleConfirm('download-confirm', false);
+            if (!cloud.token || !cloud.gistId) {
+                showToast('Inserisci Token e Gist ID');
+                return;
+            }
+            pullGist(false);
+            closeCloudModal();
+        }
+
+        function disconnectCloud() {
+            cloud = { token: '', gistId: '', lastSync: null };
+            saveCloudCfg();
+            setSyncUI('', 'Cloud non attivo');
+            closeCloudModal();
+            showToast('Cloud disconnesso');
+        }
+
+        /* =========================================================
+           8. SETTINGS MODAL & BACKUP
+           ========================================================= */
+        function openSettingsModal() {
+            document.getElementById('set-solo').value = state.soloBudget;
+            document.getElementById('set-coppia').value = state.coppiaBudget;
+            document.getElementById('set-initial').value = state.initialBalance;
+            toggleConfirm('reset-confirm', false);
+            document.getElementById('settings-modal').classList.add('open');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('open');
+        }
+
+        function setInputVal(id, val) {
+            document.getElementById(id).value = val;
+        }
+
+        function saveSettings() {
+            const solo = parseDecimal(document.getElementById('set-solo').value);
+            const coppia = parseDecimal(document.getElementById('set-coppia').value);
+            const initBal = parseDecimal(document.getElementById('set-initial').value);
+
+            if (isNaN(solo) || solo <= 0 || isNaN(coppia) || coppia <= 0 || isNaN(initBal)) {
+                showToast('Controlla i valori inseriti');
+                return;
+            }
+
+            state.soloBudget = solo;
+            state.coppiaBudget = coppia;
+            state.initialBalance = initBal;
+            saveLocal(true);
+            renderAll();
+            closeSettingsModal();
+            showToast('Impostazioni salvate');
+        }
+
+        function toggleConfirm(id, show) {
+            document.getElementById(id).classList.toggle('open', show);
+        }
+
+        function confirmResetToday() {
+            const today = toISO(new Date());
+            state.startDate = today;
+            state.initialBalance = 0;
+            state.days = {
+                [today]: { mode: 'coppia', customBudget: null, expenses: [] }
+            };
+            expandedDays.clear();
+            saveLocal(true);
+            renderAll();
+            closeSettingsModal();
+            showToast('Azzerato! Si riparte da oggi');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `budget-giornaliero-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON esportato');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed && typeof parsed.days === 'object') {
+                        state = { ...createDefaultState(), ...parsed, version: 3 };
+                        fillMissingDays();
+                        saveLocal(true);
+                        renderAll();
+                        closeSettingsModal();
+                        showToast('Backup importato!');
+                    } else {
+                        showToast('File JSON non valido');
+                    }
+                } catch (err) {
+                    showToast('Errore lettura file');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        /* =========================================================
+           9. INIT & LISTENERS
+           ========================================================= */
+        window.addEventListener('resize', () => renderChart());
+
+        window.onload = function () {
+            loadLocal();
+            renderAll();
+
+            const canvas = document.getElementById('rollover-canvas');
+            canvas.addEventListener('mousemove', handleChartPointer);
+            canvas.addEventListener('click', handleChartPointer);
+            canvas.addEventListener('mouseleave', hideChartTooltip);
+            canvas.addEventListener('touchstart', handleChartPointer, { passive: true });
+            canvas.addEventListener('touchmove', handleChartPointer, { passive: true });
+            canvas.addEventListener('touchend', () => setTimeout(hideChartTooltip, 1500));
+
+            if (cloud.token && cloud.gistId) {
+                pullGist(true);
+            } else {
+                setSyncUI('', 'Cloud non attivo');
+            }
+        };
+    </script>
 </body>
 </html>
