@@ -2272,6 +2272,57 @@
             const url = isNew
                 ? 'https://api.github.com/gists'
                 : `https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`;
+
+            const payload = {
+                description: 'Budget Giornaliero — Backup Privato',
+                public: false,
+                files: {
+                    [GIST_FILE]: {
+                        content: JSON.stringify(state, null, 2)
+                    }
+                }
+            };
+
+            try {
+                const res = await fetch(url, {
+                    method: isNew ? 'POST' : 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${cloud.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    let apiMsg = '';
+                    try {
+                        const errData = await res.json();
+                        apiMsg = errData && errData.message ? errData.message : '';
+                    } catch (_) { /* ignore */ }
+                    throw new Error(explainGithubError(res.status, apiMsg, isNew));
+                }
+
+                const data = await res.json();
+                if (data && data.id) {
+                    cloud.gistId = data.id;
+                    const gistInput = document.getElementById('cloud-gist-id');
+                    if (gistInput) gistInput.value = data.id;
+                }
+                cloud.lastSync = new Date().toISOString();
+                saveCloudCfg();
+                setSyncUI('synced', 'Sincronizzato');
+                updateCloudMeta();
+                if (manual) showToast(isNew ? 'Gist creato e sincronizzato!' : 'Sincronizzato sul Cloud!');
+            } catch (err) {
+                setSyncUI('error', 'Errore sync');
+                if (manual) {
+                    setCloudError(err && err.message ? err.message : 'Errore di rete durante il salvataggio.');
+                    showToast('Errore sincronizzazione');
+                }
+            }
+        }
+
         async function findExistingBudgetGist(token) {
             const res = await fetch('https://api.github.com/gists?per_page=50', {
                 headers: {
