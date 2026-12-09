@@ -1411,9 +1411,15 @@
                 <input type="text" id="set-coppia" class="text-input tabular" inputmode="decimal">
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="set-initial">Saldo iniziale (€)</label>
-                <input type="text" id="set-initial" class="text-input tabular" inputmode="decimal">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="form-group">
+                    <label class="form-label" for="set-start-date">Data di inizio</label>
+                    <input type="date" id="set-start-date" class="date-input" style="width:100%;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="set-initial">Saldo iniziale (€)</label>
+                    <input type="text" id="set-initial" class="text-input tabular" inputmode="decimal">
+                </div>
             </div>
 
             <button type="button" class="btn-primary" style="width:100%;" onclick="saveSettings()">Salva impostazioni</button>
@@ -1491,7 +1497,7 @@
         const STORAGE_KEY = 'budget_giornaliero_state_v3';
         const CLOUD_KEY = 'budget_giornaliero_cloud_v3';
         const GIST_FILE = 'budget_livello_data.json';
-        const INITIAL_START_DATE = '2026-12-09';
+        const INITIAL_START_DATE = '2026-12-08';
 
         function toISO(date) {
             const y = date.getFullYear();
@@ -1562,16 +1568,19 @@
                 version: 3,
                 updatedAt: new Date().toISOString(),
                 startDate: INITIAL_START_DATE,
-                initialBalance: 54.00,
+                initialBalance: -46.00,
                 soloBudget: 10.00,
                 coppiaBudget: 15.00,
                 days: {
-                    [INITIAL_START_DATE]: {
+                    '2026-12-08': {
+                        mode: 'custom',
+                        customBudget: 0,
+                        expenses: []
+                    },
+                    '2026-12-09': {
                         mode: 'coppia',
                         customBudget: null,
-                        expenses: [
-                            { id: 'init_1', amount: 3.00, note: 'Spesa di oggi' }
-                        ]
+                        expenses: []
                     }
                 }
             };
@@ -2665,6 +2674,8 @@
         function openSettingsModal() {
             document.getElementById('set-solo').value = state.soloBudget;
             document.getElementById('set-coppia').value = state.coppiaBudget;
+            document.getElementById('set-start-date').value = state.startDate;
+            document.getElementById('set-start-date').max = toISO(new Date());
             document.getElementById('set-initial').value = state.initialBalance;
             toggleConfirm('reset-confirm', false);
             document.getElementById('settings-modal').classList.add('open');
@@ -2681,6 +2692,7 @@
         function saveSettings() {
             const solo = parseDecimal(document.getElementById('set-solo').value);
             const coppia = parseDecimal(document.getElementById('set-coppia').value);
+            const startDate = document.getElementById('set-start-date').value || state.startDate;
             const initBal = parseDecimal(document.getElementById('set-initial').value);
 
             if (isNaN(solo) || solo <= 0 || isNaN(coppia) || coppia <= 0 || isNaN(initBal)) {
@@ -2690,7 +2702,9 @@
 
             state.soloBudget = solo;
             state.coppiaBudget = coppia;
+            state.startDate = startDate;
             state.initialBalance = initBal;
+            fillMissingDays();
             saveLocal(true);
             renderAll();
             closeSettingsModal();
