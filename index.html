@@ -923,6 +923,11 @@
             padding: 8px 10px;
             border-radius: var(--radius-sm);
             background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .expense-item:hover {
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .expense-note {
@@ -1440,6 +1445,42 @@
         </div>
     </div>
 
+    <!-- 8. EDIT EXPENSE MODAL -->
+    <div id="edit-expense-modal" class="modal-backdrop" onclick="if(event.target === this) closeEditExpenseModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div class="modal-title">Modifica Voce</div>
+                <button type="button" class="icon-btn" onclick="closeEditExpenseModal()" aria-label="Chiudi">✕</button>
+            </div>
+
+            <form id="edit-expense-form" onsubmit="handleSaveEditExpense(event)" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-exp-amount">Importo (€ — usa ± per entrata)</label>
+                    <div class="amount-wrap">
+                        <span class="euro-prefix">€</span>
+                        <input type="text" id="edit-exp-amount" class="text-input with-sign tabular" inputmode="decimal" required autocomplete="off">
+                        <button type="button" class="sign-btn" onclick="toggleEditAmountSign()" title="Inverti segno (+/-)">±</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="edit-exp-note">Nota</label>
+                    <input type="text" id="edit-exp-note" class="text-input" placeholder="Descrizione" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="edit-exp-date">Data</label>
+                    <input type="date" id="edit-exp-date" class="date-input" style="width:100%;">
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+                    <button type="button" class="btn-danger" onclick="deleteEditingExpense()">Elimina</button>
+                    <button type="submit" class="btn-primary">Salva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="toast"></div>
 
@@ -1544,6 +1585,7 @@
         let simSpend = 10;
         let syncTimer = null;
         let chartHitPoints = [];
+        let editingExpense = null;
 
         function loadLocal() {
             try {
@@ -1755,14 +1797,14 @@
                         ${d.expenses.map(ex => {
                             const isIncome = Number(ex.amount) < 0;
                             return `
-                                <div class="expense-item">
+                                <div class="expense-item" onclick="openEditExpenseModal('${d.date}', '${ex.id}')">
                                     <div style="display:flex; align-items:center; min-width:0;">
                                         ${isIncome ? '<span class="income-badge">+ Entrata</span>' : ''}
                                         <span class="expense-note">${escapeHtml(ex.note || (isIncome ? 'Entrata extra' : 'Spesa'))}</span>
                                     </div>
                                     <div class="expense-right">
                                         <span class="expense-amt tabular ${isIncome ? 'income' : ''}">${isIncome ? '+' + formatEuro(Math.abs(ex.amount)) : '-' + formatEuro(ex.amount)}</span>
-                                        <button type="button" class="del-btn" onclick="deleteExpense('${d.date}', '${ex.id}')" aria-label="Elimina">✕</button>
+                                        <button type="button" class="del-btn" onclick="deleteExpense('${d.date}', '${ex.id}', event)" aria-label="Elimina">✕</button>
                                     </div>
                                 </div>
                             `;
@@ -2000,9 +2042,9 @@
             let best = null;
             let bestDist = Infinity;
             for (const pt of chartHitPoints) {
-                const d = Math.hypot(pt.x - x, pt.y - y);
-                if (d < bestDist) {
-                    bestDist = d;
+                const dist = Math.hypot(pt.x - x, pt.y - y);
+                if (dist < bestDist) {
+                    bestDist = dist;
                     best = pt;
                 }
             }
@@ -2012,13 +2054,15 @@
                 return;
             }
 
-            const tag = best.data.isSim ? ' (Sim)' : '';
-            tip.textContent = `${formatItDate(best.data.date)}${tag}: ${formatEuro(best.data.balance, true)}`;
+            const d = best.data;
+            const tag = d.isSim ? ' (Sim.)' : '';
+            tip.textContent = `${formatItDate(d.date)}${tag}: ${formatEuro(d.balance, true)}`;
             tip.classList.add('visible');
 
             const tipW = tip.offsetWidth || 120;
-            const left = Math.max(8, Math.min(rect.width - tipW - 8, best.x - tipW / 2));
-            const top = Math.max(8, best.y - 36);
+            let left = best.x - tipW / 2;
+            left = Math.max(8, Math.min(rect.width - tipW - 8, left));
+            const top = Math.max(8, best.y - 38);
             tip.style.left = `${left}px`;
             tip.style.top = `${top}px`;
         }
@@ -2029,30 +2073,33 @@
         }
 
         /* =========================================================
-           6. QUICK ADD & DAY INTERACTIONS
+           6. INTERACTIONS & QUICK ADD
            ========================================================= */
         function syncDateInputBounds() {
-            const inp = document.getElementById('exp-date');
-            if (!inp) return;
+            const dateInp = document.getElementById('exp-date');
+            if (!dateInp) return;
             const today = getTodayISO();
-            inp.min = state.startDate;
-            inp.max = today;
-            if (!inp.value || inp.value < state.startDate || inp.value > today) {
-                inp.value = today;
+            dateInp.min = state.startDate;
+            dateInp.max = today;
+            if (!dateInp.value || dateInp.value < state.startDate || dateInp.value > today) {
+                dateInp.value = today;
             }
             updateAddDateHint();
         }
 
         function updateAddDateHint() {
-            const inp = document.getElementById('exp-date');
-            const hint = document.getElementById('add-date-hint');
-            if (!inp || !hint) return;
-            const val = inp.value || getTodayISO();
-            hint.textContent = val === getTodayISO() ? 'Oggi' : formatItDate(val);
+            const dateInp = document.getElementById('exp-date');
+            const hintEl = document.getElementById('add-date-hint');
+            if (!dateInp || !hintEl) return;
+            const today = getTodayISO();
+            hintEl.textContent = (!dateInp.value || dateInp.value === today)
+                ? 'Oggi'
+                : formatItDate(dateInp.value);
         }
 
         function toggleAmountSign() {
             const inp = document.getElementById('exp-amount');
+            if (!inp) return;
             const val = inp.value.trim();
             if (!val) {
                 inp.value = '-';
@@ -2066,42 +2113,140 @@
 
         function handleAddExpense(e) {
             e.preventDefault();
-            const amtInput = document.getElementById('exp-amount');
-            const noteInput = document.getElementById('exp-note');
-            const dateVal = document.getElementById('exp-date').value || getTodayISO();
-            const amount = parseDecimal(amtInput.value);
+            const amtEl = document.getElementById('exp-amount');
+            const noteEl = document.getElementById('exp-note');
+            const dateEl = document.getElementById('exp-date');
 
+            const amount = parseDecimal(amtEl.value);
             if (isNaN(amount) || amount === 0) {
                 showToast('Inserisci un importo valido (es. 5 o -100)');
                 return;
             }
 
-            if (!state.days[dateVal]) {
-                state.days[dateVal] = { mode: 'coppia', customBudget: null, expenses: [] };
+            const date = dateEl.value || getTodayISO();
+            if (!state.days[date]) {
+                state.days[date] = { mode: 'coppia', customBudget: null, expenses: [] };
             }
 
             const isIncome = amount < 0;
-            state.days[dateVal].expenses.push({
-                id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            const note = noteEl.value.trim() || (isIncome ? 'Entrata extra' : 'Spesa');
+            state.days[date].expenses.push({
+                id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 amount,
-                note: noteInput.value.trim() || (isIncome ? 'Entrata extra' : 'Spesa')
+                note
             });
 
-            expandedDays.add(dateVal);
-            amtInput.value = '';
-            noteInput.value = '';
+            expandedDays.add(date);
+            amtEl.value = '';
+            noteEl.value = '';
             saveLocal(true);
             renderAll();
-            showToast(isIncome ? `Aggiunta entrata di +${formatEuro(Math.abs(amount))}` : `Aggiunta spesa di ${formatEuro(amount)}`);
+            showToast(isIncome ? `Entrata di ${formatEuro(Math.abs(amount))} aggiunta` : `Spesa di ${formatEuro(amount)} aggiunta`);
         }
 
-        function deleteExpense(date, id) {
+        function deleteExpense(date, id, e) {
+            if (e) e.stopPropagation();
             const rec = state.days[date];
             if (!rec) return;
             rec.expenses = rec.expenses.filter(ex => ex.id !== id);
             saveLocal(true);
             renderAll();
             showToast('Voce eliminata');
+        }
+
+        function openEditExpenseModal(date, id) {
+            const rec = state.days[date];
+            if (!rec) return;
+            const ex = (rec.expenses || []).find(item => item.id === id);
+            if (!ex) return;
+
+            editingExpense = { date, id };
+            const amtEl = document.getElementById('edit-exp-amount');
+            const noteEl = document.getElementById('edit-exp-note');
+            const dateEl = document.getElementById('edit-exp-date');
+
+            amtEl.value = String(ex.amount).replace('.', ',');
+            noteEl.value = ex.note || '';
+            dateEl.min = state.startDate;
+            dateEl.max = getTodayISO();
+            dateEl.value = date;
+
+            document.getElementById('edit-expense-modal').classList.add('open');
+        }
+
+        function closeEditExpenseModal() {
+            editingExpense = null;
+            document.getElementById('edit-expense-modal').classList.remove('open');
+        }
+
+        function toggleEditAmountSign() {
+            const inp = document.getElementById('edit-exp-amount');
+            const val = inp.value.trim();
+            if (!val) {
+                inp.value = '-';
+            } else if (val.startsWith('-')) {
+                inp.value = val.slice(1);
+            } else {
+                inp.value = '-' + val;
+            }
+            inp.focus();
+        }
+
+        function handleSaveEditExpense(e) {
+            e.preventDefault();
+            if (!editingExpense) return;
+
+            const { date: oldDate, id } = editingExpense;
+            const newAmount = parseDecimal(document.getElementById('edit-exp-amount').value);
+            const newNote = document.getElementById('edit-exp-note').value.trim();
+            const newDate = document.getElementById('edit-exp-date').value || oldDate;
+
+            if (isNaN(newAmount) || newAmount === 0) {
+                showToast('Inserisci un importo valido (es. 5 o -100)');
+                return;
+            }
+
+            const oldRec = state.days[oldDate];
+            if (!oldRec) {
+                closeEditExpenseModal();
+                return;
+            }
+
+            const idx = (oldRec.expenses || []).findIndex(item => item.id === id);
+            if (idx === -1) {
+                closeEditExpenseModal();
+                return;
+            }
+
+            const isIncome = newAmount < 0;
+            const updatedItem = {
+                ...oldRec.expenses[idx],
+                amount: newAmount,
+                note: newNote || (isIncome ? 'Entrata extra' : 'Spesa')
+            };
+
+            if (newDate === oldDate) {
+                oldRec.expenses[idx] = updatedItem;
+            } else {
+                oldRec.expenses.splice(idx, 1);
+                if (!state.days[newDate]) {
+                    state.days[newDate] = { mode: 'coppia', customBudget: null, expenses: [] };
+                }
+                state.days[newDate].expenses.push(updatedItem);
+                expandedDays.add(newDate);
+            }
+
+            saveLocal(true);
+            renderAll();
+            closeEditExpenseModal();
+            showToast('Voce aggiornata');
+        }
+
+        function deleteEditingExpense() {
+            if (!editingExpense) return;
+            const { date, id } = editingExpense;
+            closeEditExpenseModal();
+            deleteExpense(date, id);
         }
 
         function toggleDayMode(date, e) {
