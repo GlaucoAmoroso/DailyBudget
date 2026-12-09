@@ -1337,9 +1337,12 @@
 
             <div class="form-group">
                 <label class="form-label" for="cloud-gist-id">
-                    <span>Gist ID (opzionale al primo avvio)</span>
+                    <span>Gist ID (opzionale: lo trova da solo)</span>
                 </label>
-                <input type="text" id="cloud-gist-id" class="text-input" placeholder="Lascia vuoto per crearne uno nuovo" autocomplete="off">
+                <div class="input-with-btn">
+                    <input type="text" id="cloud-gist-id" class="text-input" placeholder="Lascia vuoto per trovarlo o crearlo" autocomplete="off">
+                    <button type="button" class="btn-secondary" onclick="copyGistId()">Copia</button>
+                </div>
             </div>
 
             <details class="guide-box">
@@ -2269,72 +2272,73 @@
             const url = isNew
                 ? 'https://api.github.com/gists'
                 : `https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`;
-
-            const body = {
-                description: 'Budget Giornaliero — Backup privato',
-                public: false,
-                files: {
-                    [GIST_FILE]: {
-                        content: JSON.stringify(state, null, 2)
-                    }
+        async function findExistingBudgetGist(token) {
+            const res = await fetch('https://api.github.com/gists?per_page=50', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json'
                 }
-            };
-
-            try {
-                const res = await fetch(url, {
-                    method: isNew ? 'POST' : 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${cloud.token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body)
-                });
-                if (!res.ok) {
-                    let apiMsg = '';
-                    try {
-                        const errData = await res.json();
-                        apiMsg = errData && errData.message ? errData.message : '';
-                    } catch (_) { /* ignore */ }
-                    throw new Error(explainGithubError(res.status, apiMsg, isNew));
-                }
-                const data = await res.json();
-                if (isNew && data.id) {
-                    cloud.gistId = data.id;
-                    document.getElementById('cloud-gist-id').value = data.id;
-                }
-                cloud.lastSync = new Date().toISOString();
-                saveCloudCfg();
-                setSyncUI('synced', 'Sincronizzato');
-                updateCloudMeta();
-                if (manual) showToast(isNew ? 'Gist creato e sincronizzato!' : 'Sincronizzato sul Cloud!');
-            } catch (err) {
-                setSyncUI('error', 'Errore sync');
-                const detail = err && err.message ? err.message : 'Errore di rete o connessione bloccata';
-                if (manual) {
-                    setCloudError(detail);
-                    showToast('Errore sync (leggi il box rosso)');
-                }
+            });
+            if (!res.ok) {
+                let apiMsg = '';
+                try {
+                    const errData = await res.json();
+                    apiMsg = errData && errData.message ? errData.message : '';
+                } catch (_) { /* ignore */ }
+                throw new Error(explainGithubError(res.status, apiMsg, true));
             }
+            const list = await res.json();
+            if (!Array.isArray(list)) return null;
+            // Find the most recently updated Gist containing our budget file
+            const found = list.find(g => g.files && g.files[GIST_FILE]);
+            return found ? found.id : null;
         }
 
         async function pullGist(silent = true) {
             cloud.token = sanitizeToken(cloud.token);
             cloud.gistId = sanitizeGistId(cloud.gistId);
 
-            if (!cloud.token || !cloud.gistId) {
+            if (!cloud.token || (silent && !cloud.gistId)) {
                 setSyncUI('', 'Cloud non attivo');
                 return;
             }
             if (!silent) setCloudError('');
             setSyncUI('syncing', 'Controllo...');
             try {
-                const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
+                // Auto-discover existing Gist if ID is missing
+                if (!cloud.gistId) {
+                    const discoveredId = await findExistingBudgetGist(cloud.token);
+                    if (!discoveredId) {
+                        throw new Error('Nessun backup trovato su questo account GitHub. Salva prima dal PC.');
+                    }
+                    cloud.gistId = discoveredId;
+                    document.getElementById('cloud-gist-id').value = discoveredId;
+                    saveCloudCfg();
+                }
+
+                let res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
                     headers: {
                         'Authorization': `Bearer ${cloud.token}`,
                         'Accept': 'application/vnd.github+json'
                     }
                 });
+
+                // If the pasted Gist ID was wrong (404), try auto-discovery automatically
+                if (res.status === 404 && !silent) {
+                    const discoveredId = await findExistingBudgetGist(cloud.token);
+                    if (discoveredId && discoveredId !== cloud.gistId) {
+                        cloud.gistId = discoveredId;
+                        document.getElementById('cloud-gist-id').value = discoveredId;
+                        saveCloudCfg();
+                        res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
+                            headers: {
+                                'Authorization': `Bearer ${cloud.token}`,
+                                'Accept': 'application/vnd.github+json'
+                            }
+                        });
+                    }
+                }
+
                 if (!res.ok) {
                     let apiMsg = '';
                     try {
@@ -2404,6 +2408,28 @@
             btn.textContent = show ? 'Nascondi' : 'Mostra';
         }
 
+        function copyGistId() {
+            const inp = document.getElementById('cloud-gist-id');
+            const val = sanitizeGistId(inp.value);
+            if (!val) {
+                showToast('Nessun Gist ID da copiare');
+                return;
+            }
+            const temp = document.createElement('textarea');
+            temp.value = val;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Gist ID copiato!');
+            } catch (_) {
+                showToast('Seleziona e copia manualmente');
+            }
+            document.body.removeChild(temp);
+        }
+
         function saveCloudAndSync() {
             cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
             cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
@@ -2416,11 +2442,13 @@
         function forceDownloadCloud() {
             cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
             cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
+            document.getElementById('cloud-token').value = cloud.token;
+            document.getElementById('cloud-gist-id').value = cloud.gistId;
             saveCloudCfg();
             toggleConfirm('download-confirm', false);
-            if (!cloud.token || !cloud.gistId) {
-                setCloudError('Inserisci sia il Token che il Gist ID per scaricare dal Cloud.');
-                showToast('Inserisci Token e Gist ID');
+            if (!cloud.token) {
+                setCloudError('Inserisci il Token GitHub per trovare e scaricare il backup.');
+                showToast('Inserisci il Token GitHub');
                 return;
             }
             pullGist(false);
