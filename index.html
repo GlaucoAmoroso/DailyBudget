@@ -1091,6 +1091,19 @@
         }
         .inline-confirm.open { display: flex; }
 
+        .cloud-error-box {
+            display: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--rose-bg);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fecdd3;
+            font-size: 12px;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+        .cloud-error-box.show { display: block; }
+
         .confirm-actions {
             display: flex;
             gap: 8px;
@@ -1342,6 +1355,8 @@
                     <li>Incolla il codice <code>ghp_...</code> qui sopra e premi <strong>Salva e Sincronizza ora</strong>.</li>
                 </ol>
             </details>
+
+            <div id="cloud-error-box" class="cloud-error-box"></div>
 
             <button type="button" class="btn-primary" style="width:100%;" onclick="saveCloudAndSync()">Salva e Sincronizza ora</button>
 
@@ -2182,6 +2197,46 @@
         /* =========================================================
            7. GITHUB GIST PRIVATE CLOUD SYNC
            ========================================================= */
+        function sanitizeToken(raw) {
+            return String(raw || '')
+                .trim()
+                .replace(/^(Bearer|token)\s+/i, '')
+                .replace(/\s+/g, '');
+        }
+
+        function sanitizeGistId(raw) {
+            const val = String(raw || '').trim().replace(/\/+$/, '');
+            if (!val) return '';
+            // If user pasted a full gist.github.com URL, extract only the ID
+            const parts = val.split('/');
+            return parts[parts.length - 1].split('?')[0].split('#')[0];
+        }
+
+        function setCloudError(msg) {
+            const box = document.getElementById('cloud-error-box');
+            if (!box) return;
+            if (msg) {
+                box.textContent = msg;
+                box.classList.add('show');
+            } else {
+                box.textContent = '';
+                box.classList.remove('show');
+            }
+        }
+
+        function explainGithubError(status, apiMsg, isNew) {
+            if (status === 401) {
+                return `Errore 401: Token non valido o scaduto. Ricopia il codice ghp_... senza spazi. (${apiMsg || 'Bad credentials'})`;
+            }
+            if (status === 403 || (status === 404 && isNew)) {
+                return `Errore ${status}: il token non ha il permesso "gist". Assicurati di aver usato "Tokens (classic)" (NON Fine-grained) e di aver spuntato la casella "gist".`;
+            }
+            if (status === 404) {
+                return `Errore 404: Gist ID non trovato. Lascia vuoto il campo Gist ID per crearne uno nuovo.`;
+            }
+            return `Errore GitHub (${status}): ${apiMsg || 'richiesta rifiutata'}`;
+        }
+
         function setSyncUI(status, text) {
             const dot = document.getElementById('sync-dot');
             const lbl = document.getElementById('sync-label');
@@ -2196,11 +2251,18 @@
         }
 
         async function pushGist(manual = false) {
+            cloud.token = sanitizeToken(cloud.token);
+            cloud.gistId = sanitizeGistId(cloud.gistId);
+
             if (!cloud.token) {
                 setSyncUI('', 'Cloud non attivo');
-                if (manual) showToast('Inserisci il Token GitHub');
+                if (manual) {
+                    setCloudError('Inserisci prima il Personal Access Token (ghp_...).');
+                    showToast('Inserisci il Token GitHub');
+                }
                 return;
             }
+            setCloudError('');
             setSyncUI('syncing', 'Salvataggio...');
 
             const isNew = !cloud.gistId;
@@ -2222,13 +2284,20 @@
                 const res = await fetch(url, {
                     method: isNew ? 'POST' : 'PATCH',
                     headers: {
-                        'Authorization': `token ${cloud.token}`,
+                        'Authorization': `Bearer ${cloud.token}`,
                         'Accept': 'application/vnd.github+json',
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(body)
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    let apiMsg = '';
+                    try {
+                        const errData = await res.json();
+                        apiMsg = errData && errData.message ? errData.message : '';
+                    } catch (_) { /* ignore */ }
+                    throw new Error(explainGithubError(res.status, apiMsg, isNew));
+                }
                 const data = await res.json();
                 if (isNew && data.id) {
                     cloud.gistId = data.id;
@@ -2241,27 +2310,42 @@
                 if (manual) showToast(isNew ? 'Gist creato e sincronizzato!' : 'Sincronizzato sul Cloud!');
             } catch (err) {
                 setSyncUI('error', 'Errore sync');
-                if (manual) showToast('Errore sync: verifica Token o Gist ID');
+                const detail = err && err.message ? err.message : 'Errore di rete o connessione bloccata';
+                if (manual) {
+                    setCloudError(detail);
+                    showToast('Errore sync (leggi il box rosso)');
+                }
             }
         }
 
         async function pullGist(silent = true) {
+            cloud.token = sanitizeToken(cloud.token);
+            cloud.gistId = sanitizeGistId(cloud.gistId);
+
             if (!cloud.token || !cloud.gistId) {
                 setSyncUI('', 'Cloud non attivo');
                 return;
             }
+            if (!silent) setCloudError('');
             setSyncUI('syncing', 'Controllo...');
             try {
                 const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
                     headers: {
-                        'Authorization': `token ${cloud.token}`,
+                        'Authorization': `Bearer ${cloud.token}`,
                         'Accept': 'application/vnd.github+json'
                     }
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    let apiMsg = '';
+                    try {
+                        const errData = await res.json();
+                        apiMsg = errData && errData.message ? errData.message : '';
+                    } catch (_) { /* ignore */ }
+                    throw new Error(explainGithubError(res.status, apiMsg, false));
+                }
                 const data = await res.json();
                 const file = data.files && data.files[GIST_FILE];
-                if (!file || !file.content) throw new Error('File mancante');
+                if (!file || !file.content) throw new Error(`File "${GIST_FILE}" non trovato nel Gist.`);
 
                 const remote = JSON.parse(file.content);
                 const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
@@ -2280,7 +2364,10 @@
                 updateCloudMeta();
             } catch (err) {
                 setSyncUI('error', 'Errore sync');
-                if (!silent) showToast('Errore download dal Cloud');
+                if (!silent) {
+                    setCloudError(err && err.message ? err.message : 'Errore download dal Cloud');
+                    showToast('Errore download dal Cloud');
+                }
             }
         }
 
@@ -2290,6 +2377,7 @@
             document.getElementById('cloud-token').type = 'password';
             document.getElementById('toggle-token-btn').textContent = 'Mostra';
             toggleConfirm('download-confirm', false);
+            setCloudError('');
             updateCloudMeta();
             document.getElementById('cloud-modal').classList.add('open');
         }
@@ -2317,28 +2405,31 @@
         }
 
         function saveCloudAndSync() {
-            cloud.token = document.getElementById('cloud-token').value.trim();
-            cloud.gistId = document.getElementById('cloud-gist-id').value.trim();
+            cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
+            cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
+            document.getElementById('cloud-token').value = cloud.token;
+            document.getElementById('cloud-gist-id').value = cloud.gistId;
             saveCloudCfg();
             pushGist(true);
         }
 
         function forceDownloadCloud() {
-            cloud.token = document.getElementById('cloud-token').value.trim();
-            cloud.gistId = document.getElementById('cloud-gist-id').value.trim();
+            cloud.token = sanitizeToken(document.getElementById('cloud-token').value);
+            cloud.gistId = sanitizeGistId(document.getElementById('cloud-gist-id').value);
             saveCloudCfg();
             toggleConfirm('download-confirm', false);
             if (!cloud.token || !cloud.gistId) {
+                setCloudError('Inserisci sia il Token che il Gist ID per scaricare dal Cloud.');
                 showToast('Inserisci Token e Gist ID');
                 return;
             }
             pullGist(false);
-            closeCloudModal();
         }
 
         function disconnectCloud() {
             cloud = { token: '', gistId: '', lastSync: null };
             saveCloudCfg();
+            setCloudError('');
             setSyncUI('', 'Cloud non attivo');
             closeCloudModal();
             showToast('Cloud disconnesso');
