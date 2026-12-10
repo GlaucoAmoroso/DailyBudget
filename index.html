@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Budget">
+    <meta name="application-name" content="Budget Giornaliero">
     <meta name="theme-color" content="#0b0f17">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23161d2b' stroke='%2310b981' stroke-width='4'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='sans-serif' font-size='68' font-weight='800' fill='%2310b981'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Crect x='10' y='10' width='108' height='108' rx='22' fill='%23161d2b' stroke='%2310b981' stroke-width='4'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='sans-serif' font-size='68' font-weight='800' fill='%2310b981'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
     <title>Budget Giornaliero</title>
     <style>
         /* =========================================================
@@ -1184,6 +1189,7 @@
         <header class="top-header">
             <h1 class="brand-title">Budget Giornaliero</h1>
             <div class="header-actions">
+                <button type="button" class="sync-pill" id="install-app-btn" style="display:none; color: var(--emerald); border-color: rgba(16, 185, 129, 0.35);" onclick="promptInstallApp()">+ App</button>
                 <button type="button" class="sync-pill" id="header-sync-btn" onclick="openCloudModal()">
                     <span class="sync-dot" id="sync-dot"></span>
                     <span id="sync-label">Cloud non attivo</span>
@@ -1437,6 +1443,10 @@
                     <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importJSON(event)">
                 </label>
             </div>
+
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="downloadPwaIcon()">
+                Scarica icona PNG (512×512) per PWA
+            </button>
 
             <div class="divider"></div>
 
@@ -2766,11 +2776,69 @@
         }
 
         /* =========================================================
-           9. INIT & LISTENERS
+           9. PWA INSTALL, INIT & LISTENERS
            ========================================================= */
+        let deferredInstallPrompt = null;
+
+        function downloadPwaIcon() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0b0f17';
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = '#161d2b';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 16;
+            ctx.beginPath();
+            ctx.roundRect(40, 40, 432, 432, 88);
+            ctx.fill();
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#10b981';
+            ctx.font = '800 260px sans-serif';
+            ctx.fillText('€', 256, 272);
+
+            const a = document.createElement('a');
+            a.href = c.toDataURL('image/png');
+            a.download = 'icon-512.png';
+            a.click();
+            showToast('icon-512.png scaricata!');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'inline-flex';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'none';
+            showToast('App installata!');
+        });
+
+        async function promptInstallApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try {
+                await deferredInstallPrompt.userChoice;
+            } catch (_) { /* ignore */ }
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('install-app-btn');
+            if (btn) btn.style.display = 'none';
+        }
+
         window.addEventListener('resize', () => renderChart());
 
         window.onload = function () {
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+
             loadLocal();
             renderAll();
 
