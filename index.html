@@ -1444,10 +1444,6 @@
                 </label>
             </div>
 
-            <button type="button" class="btn-secondary" style="width:100%;" onclick="downloadPwaIcon()">
-                Scarica icona PNG (512×512) per PWA
-            </button>
-
             <div class="divider"></div>
 
             <div id="reset-confirm" class="inline-confirm">
@@ -2779,33 +2775,6 @@
            9. PWA INSTALL, INIT & LISTENERS
            ========================================================= */
         let deferredInstallPrompt = null;
-
-        function downloadPwaIcon() {
-            const c = document.createElement('canvas');
-            c.width = 512;
-            c.height = 512;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#0b0f17';
-            ctx.fillRect(0, 0, 512, 512);
-            ctx.fillStyle = '#161d2b';
-            ctx.strokeStyle = '#10b981';
-            ctx.lineWidth = 16;
-            ctx.beginPath();
-            ctx.roundRect(40, 40, 432, 432, 88);
-            ctx.fill();
-            ctx.stroke();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#10b981';
-            ctx.font = '800 260px sans-serif';
-            ctx.fillText('€', 256, 272);
-
-            const a = document.createElement('a');
-            a.href = c.toDataURL('image/png');
-            a.download = 'icon-512.png';
-            a.click();
-            showToast('icon-512.png scaricata!');
-        }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
